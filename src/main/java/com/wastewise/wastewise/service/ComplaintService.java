@@ -23,10 +23,14 @@ public class ComplaintService {
     public Complaint createComplaint(ComplaintRequest request) {
 
         validateCategoryFields(request);
+        validateCitizenFields(request);
 
         Complaint complaint = new Complaint();
 
         complaint.setCategory(request.getCategory());
+        complaint.setCitizenName(request.getCitizenName());
+        complaint.setCitizenEmail(request.getCitizenEmail());
+        complaint.setCitizenPhone(request.getCitizenPhone());
         complaint.setSubCategory(request.getSubCategory());
         complaint.setDescription(request.getDescription());
         complaint.setLocation(request.getLocation());
@@ -43,6 +47,15 @@ public class ComplaintService {
         complaint.setUpdatedAt(LocalDateTime.now());
 
         return complaintRepository.save(complaint);
+    }
+
+    private void validateCitizenFields(ComplaintRequest request) {
+        if (request.getCitizenName() == null || request.getCitizenName().trim().isEmpty()) {
+            throw new RuntimeException("Citizen name is required");
+        }
+        if (request.getCitizenEmail() == null || request.getCitizenEmail().trim().isEmpty()) {
+            throw new RuntimeException("Citizen email is required");
+        }
     }
 
     //GET ALL

@@ -14,6 +14,10 @@ public class ComplaintRequest {
 
     private ComplaintCategory category;
 
+    private String citizenName;
+    private String citizenEmail;
+    private String citizenPhone;
+
     private String subCategory;
     private String description;
     private String location;

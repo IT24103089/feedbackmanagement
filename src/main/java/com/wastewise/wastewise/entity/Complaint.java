@@ -27,6 +27,11 @@ public class Complaint {
 
     private String location;
 
+    // citizen details (for notifications / contact)
+    private String citizenName;
+    private String citizenEmail;
+    private String citizenPhone;
+
     //common structured fields
     private LocalDate issueDate;
     private String urgencyLevel;
