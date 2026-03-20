@@ -1,5 +1,6 @@
 package com.wastewise.wastewise.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -31,6 +32,11 @@ public class Complaint {
     private String citizenName;
     private String citizenEmail;
     private String citizenPhone;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "citizen_id")
+    @JsonIgnore
+    private Citizen citizen;
 
     //common structured fields
     private LocalDate issueDate;

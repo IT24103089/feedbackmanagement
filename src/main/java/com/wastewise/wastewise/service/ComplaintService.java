@@ -3,34 +3,41 @@ package com.wastewise.wastewise.service;
 import com.wastewise.wastewise.dto.ComplaintRequest;
 import com.wastewise.wastewise.entity.*;
 import com.wastewise.wastewise.exception.ResourceNotFoundException;
+import com.wastewise.wastewise.repository.CitizenRepository;
 import com.wastewise.wastewise.repository.ComplaintRepository;
 
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class ComplaintService {
 
     private final ComplaintRepository complaintRepository;
+    private final CitizenRepository citizenRepository;
 
-    public ComplaintService(ComplaintRepository complaintRepository) {
+    public ComplaintService(ComplaintRepository complaintRepository,
+                            CitizenRepository citizenRepository) {
         this.complaintRepository = complaintRepository;
+        this.citizenRepository = citizenRepository;
     }
 
     //CREATE
     public Complaint createComplaint(ComplaintRequest request) {
 
         validateCategoryFields(request);
-        validateCitizenFields(request);
+        validateCitizenDetails(request);
 
         Complaint complaint = new Complaint();
+        Citizen citizen = upsertCitizen(request);
 
         complaint.setCategory(request.getCategory());
-        complaint.setCitizenName(request.getCitizenName());
-        complaint.setCitizenEmail(request.getCitizenEmail());
-        complaint.setCitizenPhone(request.getCitizenPhone());
+        complaint.setCitizen(citizen);
+        complaint.setCitizenName(citizen.getName());
+        complaint.setCitizenEmail(citizen.getEmail());
+        complaint.setCitizenPhone(citizen.getPhone());
         complaint.setSubCategory(request.getSubCategory());
         complaint.setDescription(request.getDescription());
         complaint.setLocation(request.getLocation());
@@ -47,15 +54,6 @@ public class ComplaintService {
         complaint.setUpdatedAt(LocalDateTime.now());
 
         return complaintRepository.save(complaint);
-    }
-
-    private void validateCitizenFields(ComplaintRequest request) {
-        if (request.getCitizenName() == null || request.getCitizenName().trim().isEmpty()) {
-            throw new RuntimeException("Citizen name is required");
-        }
-        if (request.getCitizenEmail() == null || request.getCitizenEmail().trim().isEmpty()) {
-            throw new RuntimeException("Citizen email is required");
-        }
     }
 
     //GET ALL
@@ -87,6 +85,28 @@ public class ComplaintService {
                 && request.getEnvironmentalRiskLevel() == null) {
             throw new RuntimeException("Environmental risk level is required for environmental complaints");
         }
+    }
+
+    private void validateCitizenDetails(ComplaintRequest request) {
+        if (Objects.isNull(request.getCitizenName()) || request.getCitizenName().trim().isEmpty()) {
+            throw new RuntimeException("Citizen name is required");
+        }
+        if (Objects.isNull(request.getCitizenEmail()) || request.getCitizenEmail().trim().isEmpty()) {
+            throw new RuntimeException("Citizen email is required");
+        }
+    }
+
+    private Citizen upsertCitizen(ComplaintRequest request) {
+        String email = request.getCitizenEmail().trim().toLowerCase();
+        String name = request.getCitizenName().trim();
+        String phone = request.getCitizenPhone();
+
+        Citizen citizen = citizenRepository.findByEmailIgnoreCase(email)
+                .orElseGet(Citizen::new);
+        citizen.setEmail(email);
+        citizen.setName(name);
+        citizen.setPhone(phone);
+        return citizenRepository.save(citizen);
     }
 
 

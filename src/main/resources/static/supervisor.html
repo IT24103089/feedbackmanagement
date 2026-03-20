@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WasteWise &ndash; Supervisor Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --green-900:#0d3320;--green-800:#14532d;--green-700:#166534;
+  --green-600:#16a34a;--green-500:#22c55e;--green-400:#4ade80;
+  --green-300:#86efac;--green-100:#dcfce7;--green-50:#f0fdf4;
+  --white:#ffffff;--offwhite:#f8faf8;
+  --gray-50:#f9fafb;--gray-100:#f3f4f6;--gray-200:#e5e7eb;
+  --gray-400:#9ca3af;--gray-500:#6b7280;--gray-600:#4b5563;--gray-800:#1f2937;
+  --amber-50:#fffbeb;--amber-100:#fef3c7;--amber-600:#d97706;--amber-800:#92400e;
+  --blue-100:#dbeafe;--blue-600:#2563eb;--blue-800:#1e40af;
+  --purple-100:#ede9fe;--purple-800:#6b21a8;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,.10);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.14);
+  --sidebar-w:260px;--sidebar-collapsed:64px;--header-h:64px;
+  --radius:16px;--radius-sm:8px;
+  --font-display:'Playfair Display',serif;
+  --font-body:'DM Sans',sans-serif;
+  --font-mono:'Space Mono',monospace;
+  --transition:.3s cubic-bezier(.4,0,.2,1);
+  --sup:#b45309;--sup-mid:#d97706;--sup-light:#fef3c7;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--offwhite);color:var(--gray-800);overflow-x:hidden}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+
+/* HEADER */
+.header{position:fixed;top:0;left:0;right:0;height:var(--header-h);background:var(--white);border-bottom:1px solid var(--gray-200);display:flex;align-items:center;padding:0 24px;z-index:1000;box-shadow:var(--shadow-sm);gap:16px}
+.header-logo{display:flex;align-items:center;gap:10px}
+.header-logo-img{width:40px;height:40px;border-radius:50%;background:#fef3c7;display:flex;align-items:center;justify-content:center;font-size:20px}
+.header-logo-text{font-family:var(--font-display);font-size:1.25rem;color:var(--green-800);letter-spacing:-.5px}
+.header-logo-text span{color:var(--green-500)}
+.sup-badge{background:linear-gradient(135deg,var(--sup),var(--sup-mid));color:white;font-size:.63rem;font-weight:700;letter-spacing:.06em;padding:3px 10px;border-radius:99px;text-transform:uppercase}
+.header-spacer{flex:1}
+.header-user{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--gray-600)}
+.header-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--amber-600),var(--sup));display:flex;align-items:center;justify-content:center;color:white;font-weight:600;font-size:.8rem}
+.sidebar-toggle{width:36px;height:36px;border-radius:var(--radius-sm);background:var(--gray-100);display:flex;align-items:center;justify-content:center;transition:background var(--transition)}
+.sidebar-toggle:hover{background:var(--amber-100);color:var(--sup)}
+.sidebar-toggle svg{width:18px;height:18px}
+
+/* LAYOUT */
+.body-area{display:flex;margin-top:var(--header-h);min-height:calc(100vh - var(--header-h))}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:var(--header-h);bottom:0;width:var(--sidebar-w);background:var(--green-900);display:flex;flex-direction:column;transition:width var(--transition);z-index:900;overflow:hidden}
+.sidebar.collapsed{width:var(--sidebar-collapsed)}
+.sidebar-nav{flex:1;padding:16px 8px;overflow-y:auto}
+.nav-section-label{font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--green-400);opacity:.7;padding:12px 12px 6px;white-space:nowrap;overflow:hidden;transition:opacity var(--transition)}
+.sidebar.collapsed .nav-section-label{opacity:0}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-sm);color:rgba(255,255,255,.65);font-size:.875rem;font-weight:400;transition:all var(--transition);white-space:nowrap;cursor:pointer;position:relative;margin-bottom:2px}
+.nav-item:hover{background:rgba(255,255,255,.08);color:white}
+.nav-item.active{background:var(--amber-600);color:white;font-weight:600;box-shadow:0 2px 8px rgba(217,119,6,.4)}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+.nav-label{overflow:hidden;transition:opacity var(--transition),max-width var(--transition);max-width:180px}
+.sidebar.collapsed .nav-label{opacity:0;max-width:0}
+.nav-badge{margin-left:auto;background:var(--amber-600);color:white;font-size:.65rem;font-weight:700;padding:1px 6px;border-radius:99px;min-width:18px;text-align:center;transition:opacity var(--transition)}
+.sidebar.collapsed .nav-badge{opacity:0}
+.sidebar-footer{padding:16px 12px;border-top:1px solid rgba(255,255,255,.08)}
+.sidebar-collapse-btn{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.5);font-size:.8rem;padding:8px 0;transition:color var(--transition)}
+.sidebar-collapse-btn:hover{color:white}
+.sidebar-collapse-btn svg{width:16px;height:16px;flex-shrink:0;transition:transform var(--transition)}
+.sidebar.collapsed .sidebar-collapse-btn svg{transform:rotate(180deg)}
+.sidebar.collapsed .sidebar-collapse-btn span{opacity:0;max-width:0;overflow:hidden}
+
+/* MAIN CONTENT */
+.main-content{margin-left:var(--sidebar-w);flex:1;transition:margin-left var(--transition);display:flex;flex-direction:column}
+.main-content.expanded{margin-left:var(--sidebar-collapsed)}
+
+/* BREADCRUMB */
+.breadcrumb{padding:12px 32px;background:var(--white);border-bottom:1px solid var(--gray-100);display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--gray-400);position:sticky;top:var(--header-h);z-index:50}
+.breadcrumb-item{transition:color var(--transition);cursor:pointer}
+.breadcrumb-item:hover{color:var(--sup)}
+.breadcrumb-item.active{color:var(--sup);font-weight:600}
+.breadcrumb-sep{color:var(--gray-300)}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+.reveal-delay-4{transition-delay:.4s}
+
+/* FOOTER */
+.footer{background:#071a10;color:rgba(255,255,255,.5);text-align:center;padding:24px 32px;font-size:.8rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.footer-logo{font-family:var(--font-display);font-size:1rem;color:var(--green-400)}
+
+/* DASHBOARD HERO */
+.dashboard-hero{background:linear-gradient(135deg,var(--green-900) 0%,#1a3820 50%,#0f2d1a 100%);padding:40px 40px 36px;color:white;position:relative;overflow:hidden}
+.dashboard-hero::before{content:'';position:absolute;right:-120px;top:-120px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(180,83,9,.18) 0%,transparent 70%)}
+.dashboard-hero-inner{max-width:1240px;margin:0 auto;position:relative;z-index:1}
+.dashboard-greeting{font-size:.75rem;color:rgba(255,255,255,.5);margin-bottom:6px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.dashboard-hero h1{font-family:var(--font-display);font-size:clamp(1.6rem,2.8vw,2.4rem);line-height:1.2;margin-bottom:8px}
+.dashboard-hero p{opacity:.7;font-size:.9rem;max-width:500px;line-height:1.7}
+.dashboard-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.hero-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:var(--radius-sm);font-size:.85rem;font-weight:600;cursor:pointer;transition:all var(--transition)}
+.hero-btn-primary{background:var(--amber-600);color:white;border:none}
+.hero-btn-primary:hover{background:var(--sup);transform:translateY(-2px);box-shadow:0 6px 20px rgba(180,83,9,.4)}
+.hero-btn-secondary{background:rgba(255,255,255,.1);color:white;border:1px solid rgba(255,255,255,.2)}
+.hero-btn-secondary:hover{background:rgba(255,255,255,.18)}
+.hero-btn svg{width:16px;height:16px}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-top:32px}
+.stat-tile{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:20px 22px;backdrop-filter:blur(4px);transition:background var(--transition)}
+.stat-tile:hover{background:rgba(255,255,255,.12)}
+.stat-tile-val{font-family:var(--font-display);font-size:2rem;font-weight:700;line-height:1;margin-bottom:4px}
+.stat-tile-label{font-size:.7rem;color:rgba(255,255,255,.5);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.stat-tile-sub{font-size:.7rem;color:rgba(255,255,255,.38);margin-top:5px}
+
+/* MANAGEMENT PAGE */
+.mgmt-page{max-width:1280px;margin:0 auto;padding:36px 36px 48px}
+.mgmt-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:16px;flex-wrap:wrap}
+.mgmt-topbar-left h2{font-family:var(--font-display);font-size:1.6rem;color:var(--green-900)}
+.mgmt-topbar-left p{font-size:.82rem;color:var(--gray-400);margin-top:4px}
+.mgmt-topbar-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* SEARCH */
+.sup-search{display:flex;align-items:center;gap:8px;background:white;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:8px 14px;transition:all var(--transition);min-width:240px}
+.sup-search:focus-within{border-color:var(--amber-600);box-shadow:0 0 0 3px rgba(180,83,9,.1)}
+.sup-search svg{width:16px;height:16px;color:var(--gray-400);flex-shrink:0}
+.sup-search input{border:none;outline:none;font-family:var(--font-body);font-size:.85rem;color:var(--gray-800);background:transparent;flex:1;min-width:0}
+.sup-search input::placeholder{color:var(--gray-400)}
+
+/* FILTER TABS */
+.sup-filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.sup-filter-btn{padding:6px 16px;border-radius:99px;border:1.5px solid var(--gray-200);font-size:.78rem;font-weight:600;cursor:pointer;background:white;transition:all var(--transition);color:var(--gray-600)}
+.sup-filter-btn:hover{border-color:var(--amber-600);color:var(--sup)}
+.sup-filter-btn.active{background:var(--amber-600);color:white;border-color:var(--amber-600)}
+
+/* CATEGORY CHIPS */
+.cat-filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px;align-items:center}
+.cat-filter-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--gray-200);font-size:.75rem;font-weight:600;cursor:pointer;background:white;transition:all var(--transition);color:var(--gray-500)}
+.cat-filter-chip.active{background:var(--green-50);border-color:var(--green-400);color:var(--green-700)}
+.cat-filter-chip:hover{border-color:var(--green-300)}
+
+/* COMPLAINT CARD */
+.complaint-table{display:flex;flex-direction:column;gap:14px}
+.sup-complaint-card{background:white;border-radius:var(--radius);border:1.5px solid var(--gray-200);box-shadow:var(--shadow-sm);overflow:hidden;transition:all var(--transition)}
+.sup-complaint-card:hover{border-color:var(--amber-100);box-shadow:var(--shadow-md)}
+.sup-complaint-card-top{display:flex;align-items:flex-start;gap:16px;padding:20px 24px;cursor:pointer}
+.sup-cat-icon{width:46px;height:46px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.sup-complaint-info{flex:1;min-width:0}
+.sup-complaint-info h4{font-weight:600;color:var(--green-900);font-size:.95rem;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sup-desc{font-size:.82rem;color:var(--gray-500);line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sup-meta-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sup-ref{font-family:var(--font-mono);font-size:.7rem;color:var(--gray-400);background:var(--gray-50);padding:2px 8px;border-radius:4px}
+.sup-location-tag{font-size:.72rem;color:var(--gray-500);display:flex;align-items:center;gap:3px}
+.sup-location-tag svg{width:11px;height:11px}
+.sup-date-tag{font-size:.72rem;color:var(--gray-400)}
+
+/* STATUS BADGES */
+.status-badge{padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:700;letter-spacing:.04em}
+.status-submitted{background:#f3f4f6;color:#4b5563}
+.status-pending{background:#fef3c7;color:#92400e}
+.status-review{background:#dbeafe;color:#1e40af}
+.status-progress{background:#ede9fe;color:#6b21a8}
+.status-resolved{background:#dcfce7;color:#14532d}
+.status-closed{background:#f3f4f6;color:#4b5563}
+
+/* CARD RIGHT */
+.sup-card-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex-shrink:0}
+
+/* UPDATE PANEL */
+.sup-update-panel{border-top:1px solid var(--gray-100);background:var(--gray-50);padding:0 28px;max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.4,0,.2,1),padding .3s ease}
+.sup-update-panel.open{max-height:650px;padding:24px 28px}
+.update-panel-inner{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.update-panel-inner>div{padding:4px 6px}
+
+/* STATUS STEPPER */
+.status-stepper-label{font-size:.72rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.status-steps{display:flex;flex-wrap:wrap;gap:0;margin-bottom:8px}
+.status-step-btn{display:flex;align-items:center;gap:5px;padding:8px 13px;font-size:.76rem;font-weight:600;cursor:pointer;border:1.5px solid var(--gray-200);background:white;color:var(--gray-400);transition:all var(--transition);border-radius:0;border-right:none}
+.status-step-btn:first-child{border-radius:var(--radius-sm) 0 0 var(--radius-sm)}
+.status-step-btn:last-child{border-radius:0 var(--radius-sm) var(--radius-sm) 0;border-right:1.5px solid var(--gray-200)}
+.status-step-btn.done{background:var(--green-50);color:var(--green-700);border-color:var(--green-300)}
+.status-step-btn.done:last-child{border-right:1.5px solid var(--green-300)}
+.status-step-btn.current{background:var(--amber-100);color:var(--sup);border-color:var(--amber-600);border-right:none;z-index:1}
+.status-step-btn.current:last-child{border-right:1.5px solid var(--amber-600)}
+.status-step-btn.locked{opacity:.35;cursor:not-allowed}
+.status-step-btn.next-allowed{border-color:var(--amber-300);color:var(--amber-600);background:var(--amber-50);cursor:pointer;border-right:none}
+.status-step-btn.next-allowed:hover{background:var(--amber-100);border-color:var(--amber-600)}
+.status-step-btn.next-allowed:last-child{border-right:1.5px solid var(--amber-300)}
+.status-step-btn svg{width:12px;height:12px}
+
+/* UPDATE NOTES */
+.update-notes-label{font-size:.72rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.update-textarea{width:100%;padding:10px 14px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.85rem;color:var(--gray-800);background:white;resize:vertical;min-height:90px;outline:none;transition:all var(--transition)}
+.update-textarea:focus{border-color:var(--amber-600);box-shadow:0 0 0 3px rgba(180,83,9,.1)}
+.update-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.update-save-btn{padding:9px 20px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--amber-600),var(--sup));color:white;font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:all var(--transition);display:flex;align-items:center;gap:6px}
+.update-save-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(180,83,9,.35)}
+.update-save-btn svg{width:15px;height:15px}
+.update-cancel-btn{padding:9px 18px;border-radius:var(--radius-sm);background:white;color:var(--gray-600);font-size:.85rem;font-weight:600;cursor:pointer;border:1.5px solid var(--gray-200);transition:all var(--transition)}
+.update-cancel-btn:hover{background:var(--gray-100)}
+
+/* TIMELINE */
+.update-history{margin-top:14px;padding-top:14px;border-top:1px solid var(--gray-200)}
+.update-history-label{font-size:.68rem;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:12px;position:relative;padding-bottom:12px}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:10px;top:22px;bottom:0;width:1px;background:var(--gray-200)}
+.tl-dot{width:22px;height:22px;border-radius:50%;background:var(--green-100);border:2px solid var(--green-400);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.6rem;font-weight:700;color:var(--green-700)}
+.tl-dot.amber{background:var(--amber-100);border-color:var(--amber-600);color:var(--sup)}
+.tl-dot.blue{background:#dbeafe;border-color:#2563eb;color:#1e40af}
+.tl-dot.purple{background:#ede9fe;border-color:#9333ea;color:#6b21a8}
+.tl-dot.gray{background:var(--gray-100);border-color:var(--gray-400);color:var(--gray-500)}
+.tl-content{}
+.tl-action{font-size:.78rem;font-weight:600;color:var(--gray-700)}
+.tl-by{font-size:.68rem;color:var(--gray-400);font-weight:400;margin-left:4px}
+.tl-note{font-size:.75rem;color:var(--gray-500);margin-top:2px;line-height:1.5}
+.tl-time{font-size:.67rem;color:var(--gray-400);margin-top:2px}
+
+/* GENERAL NOTICE */
+.general-status-notice{display:inline-flex;align-items:flex-start;gap:8px;background:var(--amber-50);border:1px solid var(--amber-100);border-radius:var(--radius-sm);padding:12px 14px;font-size:.8rem;color:var(--amber-800);line-height:1.6}
+.general-status-notice svg{width:15px;height:15px;flex-shrink:0;color:var(--sup);margin-top:2px}
+
+/* CITIZEN DETAILS BOX */
+.citizen-detail-box{margin-top:16px;padding:16px;background:white;border-radius:var(--radius-sm);border:1.5px solid var(--gray-200)}
+.citizen-detail-label{font-size:.68rem;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.citizen-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.citizen-detail-item strong{display:block;font-size:.72rem;color:var(--gray-800);font-weight:600;margin-bottom:2px}
+.citizen-detail-item span{font-size:.8rem;color:var(--gray-500)}
+
+/* EMPTY & LOADING */
+.sup-empty{text-align:center;padding:64px 20px;color:var(--gray-400)}
+.sup-empty .empty-icon{font-size:3.5rem;margin-bottom:16px}
+.sup-empty h3{font-family:var(--font-display);color:var(--gray-600);font-size:1.3rem;margin-bottom:8px}
+.sup-empty p{font-size:.85rem;line-height:1.7}
+.sup-loading{text-align:center;padding:48px;color:var(--gray-400);font-size:.9rem;display:flex;align-items:center;justify-content:center;gap:10px}
+.sup-loading svg{width:20px;height:20px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TOAST */
+.toast-area{position:fixed;top:80px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:white;border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);padding:14px 18px;display:flex;align-items:center;gap:12px;min-width:270px;max-width:360px;border-left:4px solid var(--green-500);opacity:0;transform:translateX(20px);transition:all .35s cubic-bezier(.34,1.56,.64,1);pointer-events:auto}
+.toast.show{opacity:1;transform:translateX(0)}
+.toast.toast-success{border-left-color:var(--green-500)}
+.toast.toast-error{border-left-color:#ef4444}
+.toast.toast-info{border-left-color:var(--amber-600)}
+.toast-icon{font-size:1.2rem;flex-shrink:0}
+.toast-title{font-weight:600;font-size:.85rem;color:var(--gray-800)}
+.toast-msg{font-size:.77rem;color:var(--gray-500);margin-top:2px}
+
+/* CONFIRM MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:5000;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{background:white;border-radius:calc(var(--radius)*1.2);padding:36px 32px;max-width:420px;width:90%;box-shadow:var(--shadow-lg);animation:modalIn .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes modalIn{from{opacity:0;transform:scale(.88) translateY(16px)}to{opacity:1;transform:none}}
+.modal-icon{width:64px;height:64px;border-radius:50%;background:var(--amber-100);margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:1.8rem}
+.modal-box h3{font-family:var(--font-display);font-size:1.25rem;color:var(--green-900);text-align:center;margin-bottom:10px}
+.modal-box p{font-size:.87rem;color:var(--gray-500);text-align:center;line-height:1.7;margin-bottom:20px}
+.modal-badge{font-family:var(--font-mono);font-size:.74rem;background:var(--amber-50);border:1px solid var(--amber-100);padding:6px 14px;border-radius:var(--radius-sm);color:var(--sup);display:block;text-align:center;margin-bottom:22px}
+.modal-actions{display:flex;gap:10px}
+.modal-confirm-btn{flex:1;padding:12px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--amber-600),var(--sup));color:white;font-weight:600;font-size:.9rem;cursor:pointer;border:none;transition:all var(--transition)}
+.modal-confirm-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(180,83,9,.35)}
+.modal-cancel-btn{flex:1;padding:12px;border-radius:var(--radius-sm);background:white;color:var(--gray-600);font-weight:600;font-size:.9rem;cursor:pointer;border:1.5px solid var(--gray-200);transition:all var(--transition)}
+.modal-cancel-btn:hover{background:var(--gray-50)}
+
+/* RESPONSIVE */
+@media(max-width:900px){.sidebar{transform:translateX(-100%);width:var(--sidebar-w) !important}.sidebar.mobile-open{transform:translateX(0)}.main-content,.main-content.expanded{margin-left:0}.update-panel-inner{grid-template-columns:1fr}.mgmt-page{padding:24px 16px}.dashboard-hero{padding:28px 20px}.stats-row{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.status-steps{flex-direction:column}.status-step-btn{border-radius:0!important;border-right:1.5px solid var(--gray-200)!important;border-bottom:none}.status-step-btn:first-child{border-radius:var(--radius-sm) var(--radius-sm) 0 0!important}.status-step-btn:last-child{border-radius:0 0 var(--radius-sm) var(--radius-sm)!important;border-bottom:1.5px solid var(--gray-200)!important}.stats-row{grid-template-columns:1fr}.citizen-detail-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="toast-area" id="toastArea"></div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-icon">&#9889;</div>
+    <h3 id="confirmTitle">Update Status?</h3>
+    <p id="confirmBody">You are about to update the complaint status. This will be visible to the citizen immediately.</p>
+    <code class="modal-badge" id="confirmBadge"></code>
+    <div class="modal-actions">
+      <button class="modal-cancel-btn" onclick="closeConfirm()">Cancel</button>
+      <button class="modal-confirm-btn" id="confirmBtn">Confirm Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <button class="sidebar-toggle" onclick="toggleSidebar()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="header-logo">
+    <div class="header-logo-img"><img src="/images/logo.png" alt="WasteWise" style="width:100%;height:100%;object-fit:contain;" /></div>
+    <div class="header-logo-text">Waste<span>Wise</span></div>
+    <span class="sup-badge">Supervisor</span>
+  </div>
+  <div class="header-spacer"></div>
+  <div class="header-user">
+    <span>Supervisor Portal</span>
+    <div class="header-avatar">SP</div>
+  </div>
+</header>
+
+<div class="body-area">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Supervisor Panel</div>
+      <div class="nav-item active" id="nav-dashboard" onclick="navigate('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="nav-label">Complaint Management</span>
+      </div>
+      <div style="height:420px"></div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="sidebar-collapse-btn" onclick="toggleSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>Collapse sidebar</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content" id="mainContent">
+    <div class="breadcrumb" id="breadcrumb">
+      <span class="breadcrumb-item active" onclick="navigate('dashboard')">&#127968; Complaint Management</span>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="dashboard-hero">
+        <div class="dashboard-hero-inner">
+          <div class="dashboard-greeting">Supervisor Portal</div>
+          <h1>Complaints Management</h1>
+          <p>Review, update and track citizen complaints across all categories. Status changes reflect instantly on the citizen portal.</p>
+          <div class="dashboard-hero-actions">
+            <button class="hero-btn hero-btn-primary" onclick="window.scrollTo({ top: document.getElementById('complaintManagementSection').offsetTop - 72, behavior:'smooth' })">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Open Complaint List
+            </button>
+            <button class="hero-btn hero-btn-secondary" onclick="refreshAll()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+          </div>
+          <div class="stats-row">
+            <div class="stat-tile reveal"><div class="stat-tile-val" id="statTotal">0</div><div class="stat-tile-label">Total Received</div><div class="stat-tile-sub" id="statTotalSub">Loading&hellip;</div></div>
+            <div class="stat-tile reveal reveal-delay-1"><div class="stat-tile-val" id="statPending">0</div><div class="stat-tile-label">Pending</div><div class="stat-tile-sub" style="color:#fbbf24">Awaiting action</div></div>
+            <div class="stat-tile reveal reveal-delay-2"><div class="stat-tile-val" id="statProgress">0</div><div class="stat-tile-label">In Progress</div><div class="stat-tile-sub">Active cases</div></div>
+            <div class="stat-tile reveal reveal-delay-3"><div class="stat-tile-val" id="statResolved">0</div><div class="stat-tile-label">Resolved</div><div class="stat-tile-sub">Completed</div></div>
+            <div class="stat-tile reveal reveal-delay-4"><div class="stat-tile-val" id="statGeneral">0</div><div class="stat-tile-label">General Feedback</div><div class="stat-tile-sub" style="color:rgba(255,255,255,.35)">Submitted only</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="mgmt-page" id="complaintManagementSection" style="padding-top:32px">
+        <div class="mgmt-topbar">
+          <div class="mgmt-topbar-left"><h2>Complaint Management</h2><p id="complaintsCount">Loading&hellip;</p></div>
+          <div class="mgmt-topbar-actions">
+            <div class="sup-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="searchInput" placeholder="Search by name, ref, description&hellip;" oninput="applyFilters()">
+            </div>
+            <select class="sup-filter-btn" id="sortSelect" onchange="applyFilters()">
+              <option value="newest">Sort: Newest first</option>
+              <option value="oldest">Sort: Oldest first</option>
+              <option value="status">Sort: Status</option>
+              <option value="category">Sort: Category</option>
+            </select>
+          </div>
+        </div>
+        <div class="sup-filter-row" id="statusFilterRow">
+          <button class="sup-filter-btn active" data-status="all" onclick="setStatusFilter(this,'all')">All</button>
+          <button class="sup-filter-btn" data-status="pending" onclick="setStatusFilter(this,'pending')">&#9203; Pending</button>
+          <button class="sup-filter-btn" data-status="review" onclick="setStatusFilter(this,'review')">&#128065; Under Review</button>
+          <button class="sup-filter-btn" data-status="progress" onclick="setStatusFilter(this,'progress')">&#128260; In Progress</button>
+          <button class="sup-filter-btn" data-status="resolved" onclick="setStatusFilter(this,'resolved')">&#9989; Resolved</button>
+          <button class="sup-filter-btn" data-status="closed" onclick="setStatusFilter(this,'closed')">&#128274; Closed</button>
+        </div>
+        <div class="cat-filter-row" id="catFilterRow">
+          <span style="font-size:.7rem;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.08em">Category:</span>
+          <button class="cat-filter-chip active" data-cat="all" onclick="setCatFilter(this,'all')">All</button>
+          <button class="cat-filter-chip" data-cat="operational" onclick="setCatFilter(this,'operational')"><span>&#9881;&#65039;</span>Operational</button>
+          <button class="cat-filter-chip" data-cat="environmental" onclick="setCatFilter(this,'environmental')"><span>&#127807;</span>Environmental</button>
+          <button class="cat-filter-chip" data-cat="infrastructure" onclick="setCatFilter(this,'infrastructure')"><span>&#127959;&#65039;</span>Infrastructural</button>
+          <button class="cat-filter-chip" data-cat="service" onclick="setCatFilter(this,'service')"><span>&#11088;</span>Service Quality</button>
+          <button class="cat-filter-chip" data-cat="general" onclick="setCatFilter(this,'general')"><span>&#128172;</span>General Feedback</button>
+        </div>
+        <div class="complaint-table" id="complaintTable">
+          <div class="sup-loading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-6.22-8.56"/></svg>Loading&hellip;</div>
+        </div>
+      </div>
+      <footer class="footer"><span class="footer-logo">WasteWise</span><span>&copy; 2024 WasteWise &mdash; Supervisor Portal</span><span>Built with &#128154;</span></footer>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// Status flow — strictly sequential, no skipping (UI flow)
+// NOTE: Backend statuses are enums; we map them into this UI flow.
+var STATUS_ORDER = ['submitted','pending','review','progress','resolved','closed'];
+
+var STATUS_LABELS = {
+  submitted:'Submitted', pending:'Pending', review:'Under Review',
+  progress:'In Progress', resolved:'Resolved', closed:'Closed'
+};
+
+var CAT_META = {
+  operational:   { icon:'⚙️',  bg:'#fef9ee', label:'Operational Issues' },
+  environmental: { icon:'🌿', bg:'#f0fdf4', label:'Environmental Issues' },
+  infrastructure:{ icon:'🏗️', bg:'#f0f9ff', label:'Infrastructural Issues' },
+  service:       { icon:'🌟', bg:'#fdf4ff', label:'Service Quality' },
+  general:       { icon:'💬', bg:'#fff7ed', label:'General Feedback' }
+};
+
+var TL_DOT = {
+  submitted:'gray', pending:'amber', review:'blue',
+  progress:'purple', resolved:'', closed:'gray'
+};
+
+// ── State ──
+var sidebarCollapsed  = false;
+var activeStatusFilter = 'all';
+var activeCatFilter    = 'all';
+var allComplaints      = [];
+var pendingConfirm     = null;
+var openCardId         = null;
+
+// ══════════════════════════════════════════════════
+// API (Spring Boot backend)
+// ══════════════════════════════════════════════════
+function padRef(id) {
+  return 'WW-' + String(id).padStart(6,'0');
+}
+
+function apiCategoryToUi(cat) {
+  var m = {
+    OPERATIONAL:'operational',
+    ENVIRONMENTAL:'environmental',
+    INFRASTRUCTURE:'infrastructure',
+    SERVICE_QUALITY:'service',
+    GENERAL_FEEDBACK:'general'
+  };
+  return m[String(cat||'').toUpperCase()] || 'operational';
+}
+
+function apiStatusToUi(status, uiCategory) {
+  var s = String(status||'').toUpperCase();
+  // General feedback must always appear as "submitted"
+  if (uiCategory === 'general') return 'submitted';
+  // For complaints, treat backend SUBMITTED as "pending" in supervisor queue
+  if (s === 'SUBMITTED') return 'pending';
+  if (s === 'UNDER_REVIEW') return 'review';
+  if (s === 'IN_PROGRESS') return 'progress';
+  if (s === 'RESOLVED') return 'resolved';
+  if (s === 'CLOSED') return 'closed';
+  return 'pending';
+}
+
+function uiStatusToApi(uiStatus) {
+  var s = String(uiStatus||'').toLowerCase();
+  if (s === 'review') return 'UNDER_REVIEW';
+  if (s === 'progress') return 'IN_PROGRESS';
+  if (s === 'resolved') return 'RESOLVED';
+  if (s === 'closed') return 'CLOSED';
+  // We never send "submitted"/"pending" updates (pending is backend SUBMITTED)
+  return null;
+}
+
+function fmtDate(s) {
+  if (!s) return '';
+  return String(s).split('T')[0];
+}
+
+function buildTimeline(uiStatus, submittedAt, uiCategory) {
+  var today = submittedAt || new Date().toISOString().split('T')[0];
+  if (uiCategory === 'general') {
+    return [{ status:'submitted', note:'Feedback submitted by citizen.', at:today, by:'Citizen' }];
+  }
+  // Minimal deterministic timeline based on current status
+  var steps = ['submitted','pending','review','progress','resolved','closed'];
+  var idx = steps.indexOf(uiStatus);
+  if (idx < 0) idx = 1;
+  var out = [
+    { status:'submitted', note:'Complaint submitted by citizen.', at:today, by:'Citizen' },
+    { status:'pending', note:'Added to supervisor queue.', at:today, by:'System' }
+  ];
+  for (var i=2;i<=idx;i++) {
+    var st = steps[i];
+    out.push({ status:st, note:'Status updated to "'+STATUS_LABELS[st]+'".', at:today, by:'Supervisor' });
+  }
+  return out;
+}
+
+async function fetchJson(url, options) {
+  var res = await fetch(url, options || {});
+  if (!res.ok) {
+    var txt = '';
+    try { txt = await res.text(); } catch(e) {}
+    throw new Error(txt || ('HTTP ' + res.status));
+  }
+  // Some errors might return plain text; default to json when possible
+  var ct = (res.headers.get('content-type') || '').toLowerCase();
+  if (ct.indexOf('application/json') > -1) return await res.json();
+  return await res.text();
+}
+
+async function apiListComplaints() {
+  return await fetchJson('/api/complaints');
+}
+
+async function apiUpdateComplaintStatus(id, uiStatus) {
+  var apiStatus = uiStatusToApi(uiStatus);
+  if (!apiStatus) throw new Error('Invalid status update');
+  return await fetchJson('/api/supervisor/complaints/' + id + '/status?status=' + encodeURIComponent(apiStatus), {
+    method: 'PUT'
+  });
+}
+
+async function loadComplaintsFromApi() {
+  var rows = await apiListComplaints();
+  return (rows || []).map(function(r) {
+    var uiCategory = apiCategoryToUi(r.category);
+    var submittedAt = fmtDate(r.createdAt) || fmtDate(r.updatedAt) || fmtDate(r.issueDate) || '';
+    var uiStatus = apiStatusToUi(r.status, uiCategory);
+    return {
+      id: r.id,
+      ref: padRef(r.id),
+      category: uiCategory,
+      subCategory: r.subCategory || '',
+      description: r.description || '',
+      location: r.location || '',
+      severity: r.urgencyLevel || null,
+      status: uiStatus,
+      submittedAt: submittedAt,
+      citizenName: r.citizenName || (r.citizen && r.citizen.name) || '',
+      citizenEmail: r.citizenEmail || (r.citizen && r.citizen.email) || '',
+      citizenPhone: r.citizenPhone || (r.citizen && r.citizen.phone) || '',
+      timeline: buildTimeline(uiStatus, submittedAt, uiCategory)
+    };
+  });
+}
+
+// (Clicks are handled inline on controls to avoid toggle conflicts)
+
+// ══════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════
+function toggleSidebar() {
+  sidebarCollapsed = !sidebarCollapsed;
+  document.getElementById('sidebar').classList.toggle('collapsed', sidebarCollapsed);
+  document.getElementById('mainContent').classList.toggle('expanded', sidebarCollapsed);
+}
+
+function navigate(route) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var pgId = { dashboard:'page-dashboard' }[route] || 'page-dashboard';
+  document.getElementById(pgId).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+  var navId = { dashboard:'nav-dashboard' }[route];
+  if (navId) document.getElementById(navId).classList.add('active');
+  var bc = document.getElementById('breadcrumb');
+  bc.innerHTML = '<span class="breadcrumb-item" onclick="navigate(\'dashboard\')">&#127968; Complaint Management</span>'
+    + (route !== 'dashboard'
+       ? '<span class="breadcrumb-sep">&#8250;</span><span class="breadcrumb-item active">'
+        + ({dashboard:'Complaint Management'}[route]||route)
+         + '</span>' : '');
+  if (route === 'dashboard') { loadDashboard(); }
+  window.scrollTo({ top:0, behavior:'smooth' });
+  setTimeout(initReveal, 80);
+}
+
+// ══════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════
+async function loadDashboard() {
+  try {
+    allComplaints = await loadComplaintsFromApi();
+  } catch(e) {
+    allComplaints = [];
+    showToast('error','Load failed', (e && e.message) ? e.message : 'Could not load complaints');
+  }
+  var total    = allComplaints.length;
+  var pending  = allComplaints.filter(function(c){ return c.status === 'pending'; }).length;
+  var progress = allComplaints.filter(function(c){ return c.status === 'progress'; }).length;
+  var resolved = allComplaints.filter(function(c){ return c.status === 'resolved' || c.status === 'closed'; }).length;
+  var general  = allComplaints.filter(function(c){ return c.category === 'general'; }).length;
+  document.getElementById('statTotal').textContent    = total;
+  document.getElementById('statPending').textContent  = pending;
+  document.getElementById('statProgress').textContent = progress;
+  document.getElementById('statResolved').textContent = resolved;
+  document.getElementById('statGeneral').textContent  = general;
+  document.getElementById('statTotalSub').textContent = total === 0 ? 'No complaints yet' : total + ' total';
+  updateBadges();
+  applyFilters();
+}
+
+async function loadAllComplaints() {
+  try {
+    allComplaints = await loadComplaintsFromApi();
+    updateBadges();
+    applyFilters();
+  } catch(e) {
+    allComplaints = [];
+    updateBadges();
+    applyFilters();
+    showToast('error','Load failed', (e && e.message) ? e.message : 'Could not load complaints');
+  }
+}
+
+function refreshAll() {
+  loadDashboard();
+  showToast('info','Refreshed','Data reloaded from database.');
+}
+
+function updateBadges() {
+  var counts = { all:0, pending:0, review:0, progress:0, resolved:0 };
+  allComplaints.forEach(function(c){
+    counts.all++;
+    if (counts[c.status] !== undefined) counts[c.status]++;
+  });
+  var bAll = document.getElementById('badgeAll');
+  var bPending = document.getElementById('badgePending');
+  var bReview = document.getElementById('badgeReview');
+  var bProgress = document.getElementById('badgeProgress');
+  var bResolved = document.getElementById('badgeResolved');
+  if (bAll) bAll.textContent = counts.all;
+  if (bPending) bPending.textContent = counts.pending;
+  if (bReview) bReview.textContent = counts.review;
+  if (bProgress) bProgress.textContent = counts.progress;
+  if (bResolved) bResolved.textContent = counts.resolved;
+}
+
+// ══════════════════════════════════════════════════
+// FILTERS
+// ══════════════════════════════════════════════════
+function setStatusFilter(btn, status) {
+  activeStatusFilter = status;
+  document.querySelectorAll('#statusFilterRow .sup-filter-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  applyFilters();
+}
+function setCatFilter(btn, cat) {
+  activeCatFilter = cat;
+  document.querySelectorAll('#catFilterRow .cat-filter-chip').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  applyFilters();
+}
+function applyStatusFilter(status) {
+  activeStatusFilter = status;
+  document.querySelectorAll('#statusFilterRow .sup-filter-btn').forEach(function(b){
+    b.classList.toggle('active', b.dataset.status === status);
+  });
+  applyFilters();
+}
+function applyCatFilter(cat) {
+  activeCatFilter = cat;
+  document.querySelectorAll('#catFilterRow .cat-filter-chip').forEach(function(b){
+    b.classList.toggle('active', b.dataset.cat === cat);
+  });
+  applyFilters();
+}
+function applyFilters() {
+  var q = ((document.getElementById('searchInput') || {}).value || '').toLowerCase();
+  var sortBy = ((document.getElementById('sortSelect') || {}).value || 'newest').toLowerCase();
+  var filtered = allComplaints.filter(function(c) {
+    var sOk = activeStatusFilter === 'all' || c.status === activeStatusFilter;
+    var cOk = activeCatFilter    === 'all' || c.category === activeCatFilter;
+    var qOk = !q
+      || (c.citizenName||'').toLowerCase().indexOf(q) > -1
+      || (c.ref||'').toLowerCase().indexOf(q) > -1
+      || (c.description||'').toLowerCase().indexOf(q) > -1
+      || (c.location||'').toLowerCase().indexOf(q) > -1;
+    return sOk && cOk && qOk;
+  });
+  filtered.sort(function(a,b){
+    if (sortBy === 'oldest') return a.id - b.id;
+    if (sortBy === 'status') return String(a.status).localeCompare(String(b.status));
+    if (sortBy === 'category') return String(a.category).localeCompare(String(b.category));
+    return b.id - a.id;
+  });
+
+  var cc = document.getElementById('complaintsCount');
+  if (cc) cc.textContent = filtered.length === 0 ? 'No complaints match filters' : filtered.length + ' complaint(s) found';
+  renderCardList('complaintTable', filtered);
+}
+
+// ══════════════════════════════════════════════════
+// RENDER CARDS
+// ══════════════════════════════════════════════════
+function renderCardList(containerId, list) {
+  var container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+  if (list.length === 0) {
+    container.innerHTML = '<div class="sup-empty"><div class="empty-icon">&#128203;</div><h3>No complaints found</h3><p>No complaints match your current filters.</p></div>';
+    return;
+  }
+  list.forEach(function(c) { container.appendChild(buildCard(c)); });
+}
+
+function buildCard(c) {
+  var meta = CAT_META[c.category] || { icon:'📝', bg:'#f3f4f6', label:'Unknown' };
+  var isGeneral = c.category === 'general';
+  var statusCss = { submitted:'status-submitted', pending:'status-pending', review:'status-review', progress:'status-progress', resolved:'status-resolved', closed:'status-closed' }[c.status] || 'status-submitted';
+  var statusLabel = STATUS_LABELS[c.status] || c.status;
+  var currentIdx  = STATUS_ORDER.indexOf(c.status);
+  var isExpanded  = openCardId === c.id;
+
+  var card = document.createElement('div');
+  card.className = 'sup-complaint-card';
+  card.dataset.id = c.id;
+
+  // severity pill
+  var sevHtml = '';
+  if (c.severity) {
+    var sevBg = {Critical:'#fef2f2',High:'#fff7ed',Medium:'#fef9c3',Low:'#f0fdf4'}[c.severity]||'#f3f4f6';
+    var sevCol= {Critical:'#991b1b',High:'#9a3412',Medium:'#854d0e',Low:'#166534'}[c.severity]||'#4b5563';
+    sevHtml = '<span style="font-size:.68rem;padding:2px 8px;border-radius:99px;font-weight:700;background:'+sevBg+';color:'+sevCol+'">'+esc(c.severity)+'</span>';
+  }
+
+  var topHtml = '<div class="sup-complaint-card-top" onclick="toggleCard('+c.id+')">'
+    + '<div class="sup-cat-icon" style="background:'+meta.bg+'">'+meta.icon+'</div>'
+    + '<div class="sup-complaint-info">'
+    +   '<h4>'+esc(c.citizenName||'Anonymous')+' &mdash; '+esc(meta.label)+'</h4>'
+    +   '<div class="sup-desc">'+esc(c.description||'')+'</div>'
+    +   '<div class="sup-meta-row">'
+    +     '<span class="status-badge '+statusCss+'">'+statusLabel+'</span>'
+    +     '<span class="sup-ref">'+esc(c.ref||'#')+'</span>'
+    +     '<span class="sup-location-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>'+esc(c.location||'—')+'</span>'
+    +     '<span class="sup-date-tag">'+esc(c.submittedAt||'')+'</span>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="sup-card-right">' + sevHtml + '</div>'
+    + '</div>';
+
+  // Build steps for non-general
+  var stepsHtml = '';
+  if (!isGeneral) {
+    var interactive = ['pending','review','progress','resolved','closed'];
+    stepsHtml = interactive.map(function(st) {
+      var stIdx = STATUS_ORDER.indexOf(st);
+      var cls = stIdx < currentIdx ? 'done' : stIdx === currentIdx ? 'current' : stIdx === currentIdx+1 ? 'next-allowed' : 'locked';
+      var icons = { pending:'&#9203;', review:'&#128065;', progress:'&#128260;', resolved:'&#9989;', closed:'&#128274;' };
+      var clickAttr = cls === 'next-allowed' ? 'onclick="event.stopPropagation();initiateStatusUpdate('+c.id+',\''+st+'\')"' : '';
+      var checkSvg = cls === 'done' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>' : '';
+      var dotSvg   = cls === 'current' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>' : '';
+      return '<button class="status-step-btn '+cls+'" '+clickAttr+' title="'+(cls==='locked'?'Complete earlier steps first':cls==='done'?'Already done':STATUS_LABELS[st])+'">'
+        + (icons[st]||'') + ' ' + STATUS_LABELS[st] + checkSvg + dotSvg
+        + '</button>';
+    }).join('');
+  }
+
+  // Timeline HTML
+  var tlHtml = '';
+  if (c.timeline && c.timeline.length) {
+    var items = c.timeline.slice().reverse().map(function(t) {
+      var dotCls = TL_DOT[t.status] || '';
+      return '<div class="tl-item">'
+        + '<div class="tl-dot '+dotCls+'">&#10003;</div>'
+        + '<div class="tl-content">'
+        +   '<div class="tl-action">'+STATUS_LABELS[t.status]+'<span class="tl-by">by '+esc(t.by||'System')+'</span></div>'
+        +   (t.note ? '<div class="tl-note">'+esc(t.note)+'</div>' : '')
+        +   '<div class="tl-time">'+esc(t.at||'')+'</div>'
+        + '</div></div>';
+    }).join('');
+    tlHtml = '<div class="update-history"><div class="update-history-label">History</div><div class="timeline">'+items+'</div></div>';
+  }
+
+  // Citizen details
+  var detailHtml = '<div class="citizen-detail-box"><div class="citizen-detail-label">Citizen Details</div>'
+    + '<div class="citizen-detail-grid">'
+    + '<div class="citizen-detail-item"><strong>Name</strong><span>'+esc(c.citizenName||'—')+'</span></div>'
+    + '<div class="citizen-detail-item"><strong>Email</strong><span>'+esc(c.citizenEmail||'—')+'</span></div>'
+    + (c.citizenPhone ? '<div class="citizen-detail-item"><strong>Phone</strong><span>'+esc(c.citizenPhone)+'</span></div>' : '')
+    + '<div class="citizen-detail-item"><strong>Type</strong><span>'+esc(c.subCategory||'—')+'</span></div>'
+    + '</div></div>';
+
+  var panelHtml;
+  if (isGeneral) {
+    panelHtml = '<div class="general-status-notice">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+      + '<span>General Feedback is recorded as <strong>Submitted</strong> and does not go through complaint status stages. It is read-only on both portals.</span>'
+      + '</div>'
+      + tlHtml + detailHtml;
+  } else {
+    panelHtml = '<div class="update-panel-inner">'
+      + '<div>'
+      +   '<div class="status-stepper-label">Update Status &mdash; advance one step at a time</div>'
+      +   '<div class="status-steps" id="steps-'+c.id+'">'+stepsHtml+'</div>'
+      +   '<div style="font-size:.72rem;color:var(--gray-400);margin-top:6px">Current: <strong style="color:var(--gray-700)">'+statusLabel+'</strong></div>'
+      +   tlHtml
+      + '</div>'
+      + '<div>'
+      +   '<div class="update-notes-label">Supervisor Note (optional)</div>'
+      +   '<textarea class="update-textarea" id="note-'+c.id+'" placeholder="Add a note about this status update&hellip;"></textarea>'
+      +   '<div style="font-size:.7rem;color:var(--gray-400);margin-top:6px">Notes are saved to complaint history.</div>'
+      +   '<div class="update-actions"><button class="update-cancel-btn" onclick="closeCard(event,'+c.id+')">Close</button></div>'
+      +   detailHtml
+      + '</div>'
+      + '</div>';
+  }
+
+  card.innerHTML = topHtml
+    + '<div class="sup-update-panel'+(isExpanded?' open':'').trim()+'" id="panel-'+c.id+'">'
+    + panelHtml + '</div>';
+
+  return card;
+}
+
+// ══════════════════════════════════════════════════
+// CARD TOGGLE
+// ══════════════════════════════════════════════════
+function toggleCard(id) {
+  if (openCardId === id) { collapseCard(id); openCardId = null; }
+  else { if (openCardId !== null) collapseCard(openCardId); openCardId = id; expandCard(id); }
+}
+function expandCard(id) {
+  var p = document.getElementById('panel-'+id);
+  if (p) p.classList.add('open');
+}
+function collapseCard(id) {
+  var p = document.getElementById('panel-'+id);
+  if (p) p.classList.remove('open');
+}
+
+function closeCard(evt, id) {
+  if (evt && evt.stopPropagation) evt.stopPropagation();
+  collapseCard(id);
+  if (openCardId === id) openCardId = null;
+}
+
+// ══════════════════════════════════════════════════
+// STATUS UPDATE FLOW
+// ══════════════════════════════════════════════════
+function initiateStatusUpdate(cid, newStatus) {
+  var c = allComplaints.find(function(x){ return x.id === cid; });
+  if (!c) return;
+  var curIdx = STATUS_ORDER.indexOf(c.status);
+  var newIdx = STATUS_ORDER.indexOf(newStatus);
+  if (newIdx !== curIdx + 1) { showToast('error','Invalid Step','You cannot skip complaint statuses.'); return; }
+  pendingConfirm = { id:cid, newStatus:newStatus, note:(document.getElementById('note-'+cid)||{}).value||'' };
+  document.getElementById('confirmTitle').textContent = 'Move to "'+STATUS_LABELS[newStatus]+'"?';
+  document.getElementById('confirmBody').textContent  =
+    'Complaint '+c.ref+' will be updated from "'+STATUS_LABELS[c.status]+'" to "'+STATUS_LABELS[newStatus]+'". The citizen will see this change immediately.';
+  document.getElementById('confirmBadge').textContent = c.ref+' \u2014 '+(c.citizenName||'Citizen');
+  document.getElementById('confirmBtn').onclick = confirmStatusUpdate;
+  document.getElementById('confirmModal').classList.add('show');
+}
+
+function closeConfirm() {
+  document.getElementById('confirmModal').classList.remove('show');
+  pendingConfirm = null;
+}
+
+function confirmStatusUpdate() {
+  if (!pendingConfirm) return;
+  var ref = pendingConfirm.id, newStatus = pendingConfirm.newStatus, note = pendingConfirm.note;
+  closeConfirm();
+  // Notes are currently UI-only (backend stores status only)
+  if (note) {
+    showToast('info','Note not saved', 'Only status is saved to database in this version.');
+  }
+
+  apiUpdateComplaintStatus(ref, newStatus)
+    .then(function(updated){
+      // After confirm: update only, then go back to list view (no dropdown/panel behavior)
+      openCardId = null;
+      navigate('dashboard');
+      return Promise.resolve(loadDashboard()).then(function(){
+        var c = allComplaints.find(function(x){ return x.id === ref; }) || { ref: padRef(ref) };
+        showToast('success','Status Updated', c.ref+' \u2192 '+STATUS_LABELS[newStatus]);
+        window.scrollTo({ top:0, behavior:'smooth' });
+      });
+    })
+    .catch(function(e){
+      var msg = (e && e.message) ? e.message : 'Update failed';
+      showToast('error','Update failed', msg);
+    });
+}
+
+// ══════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════
+function showToast(type, title, msg) {
+  var area = document.getElementById('toastArea');
+  var t = document.createElement('div');
+  t.className = 'toast toast-'+type;
+  var icons = { success:'✅', error:'❌', info:'ℹ️' };
+  t.innerHTML = '<div class="toast-icon">'+(icons[type]||'📢')+'</div>'
+    + '<div><div class="toast-title">'+title+'</div><div class="toast-msg">'+msg+'</div></div>';
+  area.appendChild(t);
+  setTimeout(function(){ t.classList.add('show'); }, 20);
+  setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ t.remove(); }, 400); }, 3500);
+}
+
+// ══════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function initReveal() {
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold:0.1 });
+  document.querySelectorAll('.reveal').forEach(function(el){ el.classList.remove('visible'); obs.observe(el); });
+}
+
+// ══════════════════════════════════════════════════
+// CROSS-TAB SYNC — when citizen portal submits/updates
+// ══════════════════════════════════════════════════
+// Storage sync removed (supervisor portal runs independently from database)
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+loadDashboard();
+initReveal();
+</script>
+
+<!--
+=================================================================
+  INTEGRATION GUIDE — how to connect citizen index.html
+=================================================================
+
+1. Add this bridge to index.html (in api.js or inline <script>):
+
+  var WW_KEY = 'ww_complaints';
+  function saveComplaintToLocal(payload, resId, category) {
+    var list = JSON.parse(localStorage.getItem(WW_KEY)||'[]');
+    var today = new Date().toISOString().split('T')[0];
+    var isGeneral = category === 'general';
+    list.push({
+      id: resId,
+      ref: 'WW-' + String(resId).padStart(6,'0'),
+      category: category,
+      citizenName: payload.name,
+      citizenEmail: payload.email,
+      citizenPhone: payload.phone || '',
+      location: payload.location || '',
+      subCategory: payload.subCategory || '',
+      description: payload.desc || payload.description || '',
+      severity: payload.severity || null,
+      status: isGeneral ? 'submitted' : 'pending',
+      submittedAt: today,
+      timeline: [
+        { status:'submitted', note:'Complaint submitted by citizen.', at:today, by:'Citizen' },
+        ...(!isGeneral ? [{ status:'pending', note:'Added to supervisor queue.', at:today, by:'System' }] : [])
+      ]
+    });
+    localStorage.setItem(WW_KEY, JSON.stringify(list));
+  }
+
+2. In submitForm(), after the API call succeeds, call:
+    saveComplaintToLocal(payload, res.id, category);
+
+3. In loadComplaints() (My Complaints page), read from localStorage
+   to reflect supervisor status changes:
+
+  function loadComplaints() {
+    var data = JSON.parse(localStorage.getItem('ww_complaints')||'[]');
+    // render data.map(c => c.status, c.ref, etc.)
+  }
+
+=================================================================
+-->
+</body>
+</html>

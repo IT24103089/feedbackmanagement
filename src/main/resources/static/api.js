@@ -56,6 +56,9 @@ function buildPayload(category, formData) {
   const cat = CATEGORY_MAP[category];
   const payload = {
     category: cat,
+    citizenName: formData.citizenName || '',
+    citizenEmail: formData.citizenEmail || '',
+    citizenPhone: formData.citizenPhone || '',
     description: formData.desc || '',
     location: formData.location || '',
     issueDate: formData.issueDate || new Date().toISOString().split('T')[0],

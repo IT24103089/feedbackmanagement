@@ -826,7 +826,7 @@ img { max-width: 100%; }
   </div>
 </div>
 
-<script src="api.js"></script>
+<script src="api.js?v=2"></script>
 <script>
 let sidebarCollapsed = false, currentSlide = 0, carouselInterval, totalSlides = 3;
 let severityState = {}, starRating = 0, genStarRating = 0;
@@ -885,11 +885,11 @@ async function submitForm(category) {
   if(btn) { btn.disabled=true; btn.innerHTML='<span>Submitting...</span>'; }
   const get = (id) => (document.getElementById(id)||{}).value||'';
   let formData = {};
-  if(category==='operational') formData = { desc:get('op-desc'), location:get('op-location'), subCategory:get('op-type'), issueDate:get('op-date')||new Date().toISOString().split('T')[0], severity:null };
-  else if(category==='environmental') formData = { desc:get('env-desc'), location:get('env-location'), subCategory:get('env-type'), severity:severityState.env, environmentalRiskLevel:severityState.env||'Medium' };
-  else if(category==='infrastructure') formData = { desc:get('inf-desc'), location:get('inf-location'), subCategory:get('inf-type'), infrastructureType:get('inf-type'), severity:severityState.inf };
-  else if(category==='service') formData = { desc:get('svc-desc'), location:get('svc-location'), subCategory:get('svc-type'), satisfactionRating:starRating||3 };
-  else if(category==='general') formData = { desc:get('gen-desc'), location:get('gen-location'), subCategory:get('gen-type'), satisfactionRating:genStarRating||3 };
+  if(category==='operational') formData = { citizenName:get('op-name'), citizenEmail:get('op-email'), citizenPhone:get('op-phone'), desc:get('op-desc'), location:get('op-location'), subCategory:get('op-type'), issueDate:get('op-date')||new Date().toISOString().split('T')[0], severity:null };
+  else if(category==='environmental') formData = { citizenName:get('env-name'), citizenEmail:get('env-email'), citizenPhone:get('env-phone'), desc:get('env-desc'), location:get('env-location'), subCategory:get('env-type'), severity:severityState.env, environmentalRiskLevel:severityState.env||'Medium' };
+  else if(category==='infrastructure') formData = { citizenName:get('inf-name'), citizenEmail:get('inf-email'), citizenPhone:get('inf-phone'), desc:get('inf-desc'), location:get('inf-location'), subCategory:get('inf-type'), infrastructureType:get('inf-type'), severity:severityState.inf };
+  else if(category==='service') formData = { citizenName:get('svc-name'), citizenEmail:get('svc-email'), citizenPhone:get('svc-phone'), desc:get('svc-desc'), location:get('svc-location'), subCategory:get('svc-type'), satisfactionRating:starRating||3 };
+  else if(category==='general') formData = { citizenName:get('gen-name'), citizenEmail:get('gen-email'), citizenPhone:'', desc:get('gen-desc'), location:get('gen-location'), subCategory:get('gen-type'), satisfactionRating:genStarRating||3 };
   try {
     const payload = buildPayload(category, formData);
     const res = await submitComplaint(payload);
