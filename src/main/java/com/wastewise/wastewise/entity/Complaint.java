@@ -18,6 +18,9 @@ public class Complaint {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true)
+    private String complaintRef;
+
     @Enumerated(EnumType.STRING)
     private ComplaintCategory category;
 

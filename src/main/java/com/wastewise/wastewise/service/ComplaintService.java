@@ -53,18 +53,24 @@ public class ComplaintService {
         complaint.setCreatedAt(LocalDateTime.now());
         complaint.setUpdatedAt(LocalDateTime.now());
 
-        return complaintRepository.save(complaint);
+        Complaint saved = complaintRepository.save(complaint);
+        // Persist a stable business reference (e.g., WW-000123) in DB
+        saved.setComplaintRef(buildComplaintRef(saved.getId()));
+        return complaintRepository.save(saved);
     }
 
     //GET ALL
     public List<Complaint> getAllComplaints() {
-        return complaintRepository.findAll();
+        return complaintRepository.findAll().stream()
+                .map(this::ensureComplaintReference)
+                .toList();
     }
 
     //GET BY ID
     public Complaint getComplaintById(Long id) {
-        return complaintRepository.findById(id)
+        Complaint complaint = complaintRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Complaint not found"));
+        return ensureComplaintReference(complaint);
     }
 
 
@@ -148,11 +154,27 @@ public class ComplaintService {
 
     //Filtering Endpoints
     public List<Complaint> getByStatus(ComplaintStatus status) {
-        return complaintRepository.findByStatus(status);
+        return complaintRepository.findByStatus(status).stream()
+                .map(this::ensureComplaintReference)
+                .toList();
     }
 
     public List<Complaint> getByCategory(ComplaintCategory category) {
-        return complaintRepository.findByCategory(category);
+        return complaintRepository.findByCategory(category).stream()
+                .map(this::ensureComplaintReference)
+                .toList();
+    }
+
+    private Complaint ensureComplaintReference(Complaint complaint) {
+        if (complaint.getComplaintRef() == null || complaint.getComplaintRef().isBlank()) {
+            complaint.setComplaintRef(buildComplaintRef(complaint.getId()));
+            complaint = complaintRepository.save(complaint);
+        }
+        return complaint;
+    }
+
+    private String buildComplaintRef(Long id) {
+        return "WW-" + String.format("%06d", id);
     }
 
 }

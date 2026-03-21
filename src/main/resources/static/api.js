@@ -76,7 +76,7 @@ function transformComplaint(c) {
   const info = CAT_ICONS[c.category] || { icon: '📋', bg: '#f3f4f6' };
   return {
     id: c.id,
-    ref: 'WW-' + String(c.id).padStart(6, '0'),
+    ref: c.complaintRef || ('WW-' + String(c.id).padStart(6, '0')),
     title: c.subCategory || c.category,
     description: c.description,
     location: c.location,
