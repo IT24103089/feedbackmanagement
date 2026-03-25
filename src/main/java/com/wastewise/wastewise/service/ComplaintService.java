@@ -35,9 +35,6 @@ public class ComplaintService {
 
         complaint.setCategory(request.getCategory());
         complaint.setCitizen(citizen);
-        complaint.setCitizenName(citizen.getName());
-        complaint.setCitizenEmail(citizen.getEmail());
-        complaint.setCitizenPhone(citizen.getPhone());
         complaint.setSubCategory(request.getSubCategory());
         complaint.setDescription(request.getDescription());
         complaint.setLocation(request.getLocation());
@@ -62,7 +59,7 @@ public class ComplaintService {
     //GET ALL
     public List<Complaint> getAllComplaints() {
         return complaintRepository.findAll().stream()
-                .map(this::ensureComplaintReference)
+                .map(this::ensureComplaintReferenceAndCitizenFk)
                 .toList();
     }
 
@@ -70,7 +67,7 @@ public class ComplaintService {
     public Complaint getComplaintById(Long id) {
         Complaint complaint = complaintRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Complaint not found"));
-        return ensureComplaintReference(complaint);
+        return ensureComplaintReferenceAndCitizenFk(complaint);
     }
 
 
@@ -155,26 +152,47 @@ public class ComplaintService {
     //Filtering Endpoints
     public List<Complaint> getByStatus(ComplaintStatus status) {
         return complaintRepository.findByStatus(status).stream()
-                .map(this::ensureComplaintReference)
+                .map(this::ensureComplaintReferenceAndCitizenFk)
                 .toList();
     }
 
     public List<Complaint> getByCategory(ComplaintCategory category) {
         return complaintRepository.findByCategory(category).stream()
-                .map(this::ensureComplaintReference)
+                .map(this::ensureComplaintReferenceAndCitizenFk)
                 .toList();
     }
 
-    private Complaint ensureComplaintReference(Complaint complaint) {
+    private Complaint ensureComplaintReferenceAndCitizenFk(Complaint complaint) {
+        // Backfill citizen_id for legacy rows created before citizen FK existed
+        backfillCitizenFkIfMissing(complaint);
+
         if (complaint.getComplaintRef() == null || complaint.getComplaintRef().isBlank()) {
             complaint.setComplaintRef(buildComplaintRef(complaint.getId()));
-            complaint = complaintRepository.save(complaint);
+            complaint = complaintRepository.save(complaint); // persists complaintRef
         }
         return complaint;
     }
 
     private String buildComplaintRef(Long id) {
         return "WW-" + String.format("%06d", id);
+    }
+
+    private void backfillCitizenFkIfMissing(Complaint complaint) {
+        // If citizen_id already exists, do nothing
+        if (complaint.getCitizen() != null) return;
+
+        String email = complaint.getLegacyCitizenEmail();
+        if (email == null || email.isBlank()) return;
+
+        Citizen citizen = citizenRepository.findByEmailIgnoreCase(email.trim())
+                .orElseGet(Citizen::new);
+        citizen.setEmail(email.trim().toLowerCase());
+        citizen.setName(complaint.getLegacyCitizenName());
+        citizen.setPhone(complaint.getLegacyCitizenPhone());
+        citizenRepository.save(citizen);
+
+        complaint.setCitizen(citizen);
+        complaintRepository.save(complaint);
     }
 
 }
